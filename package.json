@@ -1,0 +1,123 @@
+{
+  "name": "stonecutter-dev",
+  "publisher": "leialoha",
+  "license": "MIT",
+  "displayName": "Stonecutter Dev",
+  "description": "Addon plugin for Stonecutter that provides in-comment language support and utilities.",
+  "version": "0.0.1",
+  "engines": {
+    "vscode": "^1.150.0"
+  },
+  "categories": [
+    "Programming Languages",
+    "Other"
+  ],
+  "activationEvents": [
+    "workspaceContains:stonecutter.gradle",
+    "workspaceContains:stonecutter.gradle.kts",
+    "onLanguage:java",
+    "onLanguage:kotlin",
+    "onLanguage:groovy"
+  ],
+  "main": "./out/extension.js",
+  "contributes": {
+    "commands": [
+      {
+        "command": "stonecutter.wrapIf",
+        "title": "Stonecutter: Wrap Selection in Conditional"
+      },
+      {
+        "command": "stonecutter.wrapElse",
+        "title": "Stonecutter: Wrap Selection in Else Branch"
+      },
+      {
+        "command": "stonecutter.wrapReplacement",
+        "title": "Stonecutter: Wrap Selection in Replacement"
+      },
+      {
+        "command": "stonecutter.setActiveVersion",
+        "title": "Stonecutter: Set Active Version"
+      },
+      {
+        "command": "stonecutter.runTask",
+        "title": "Stonecutter: Run Gradle Task"
+      },
+      {
+        "command": "stonecutter.refresh",
+        "title": "Stonecutter: Refresh Project"
+      }
+    ],
+    "keybindings": [
+      {
+        "command": "stonecutter.wrapIf",
+        "key": "ctrl+alt+i",
+        "mac": "cmd+alt+i",
+        "when": "editorTextFocus"
+      },
+      {
+        "command": "stonecutter.wrapElse",
+        "key": "ctrl+alt+e",
+        "mac": "cmd+alt+e",
+        "when": "editorTextFocus"
+      },
+      {
+        "command": "stonecutter.wrapReplacement",
+        "key": "ctrl+alt+r",
+        "mac": "cmd+alt+r",
+        "when": "editorTextFocus"
+      }
+    ],
+    "configuration": {
+      "title": "Stonecutter Dev",
+      "properties": {
+        "stonecutter.inlayHints.enabled": {
+          "type": "boolean",
+          "default": true,
+          "description": "Show implicit AND operators in Stonecutter conditions."
+        },
+        "stonecutter.gradleWrapper": {
+          "type": "string",
+          "default": "./gradlew",
+          "description": "Gradle wrapper executable used for Stonecutter tasks."
+        },
+        "stonecutter.defaultCondition": {
+          "type": "string",
+          "default": ">=26.1",
+          "description": "Default condition inserted by the wrap command."
+        }
+      }
+    },
+    "grammars": [
+      {
+        "scopeName": "stonecutter.injection",
+        "path": "./syntaxes/stonecutter.tmLanguage.json",
+        "injectTo": [
+          "source.java",
+          "source.kotlin"
+        ]
+      }
+    ]
+  },
+  "scripts": {
+    "vscode:prepublish": "yarn run compile",
+    "compile": "tsc -p ./",
+    "watch": "tsc -watch -p ./",
+    "pretest": "yarn run compile && yarn run lint",
+    "lint": "eslint src",
+    "test": "vscode-test"
+  },
+  "devDependencies": {
+    "@types/mocha": "^10.0.10",
+    "@types/node": "24.x",
+    "@types/vscode": "^1.150.0",
+    "@vscode/test-cli": "^0.0.16",
+    "@vscode/test-electron": "^4.0.0",
+    "eslint": "^10.5.0",
+    "typescript": "^6.0.3",
+    "typescript-eslint": "^8.61.1"
+  },
+  "overrides": {
+    "diff": "^8.0.4",
+    "serialize-javascript": "^7.0.6"
+  }
+}

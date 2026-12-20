@@ -1,0 +1,205 @@
+{
+	"$schema": "https://raw.githubusercontent.com/martinring/tmlanguage/refs/heads/master/tmlanguage.json",
+	"name": "Stonecutter Dev",
+	"scopeName": "stonecutter.injection",
+	"injectionSelector": "L:source.java",
+	"patterns": [
+		{ "include": "#block-scope" },
+		{ "include": "#inline-condition" },
+		{ "include": "#swap" },
+		{ "include": "#replacement" }
+	],
+	"repository": {
+		"block-scope": {
+			"patterns": [
+				{
+					"begin": "^(\\s*)(\\*/\\s*)?(//)(\\?\\}?)(\\s*)(else\\s+if|if|elif|else)\\b",
+					"beginCaptures": {
+						"2": { "name": "punctuation.definition.comment.end" },
+						"3": { "name": "punctuation.definition.comment" },
+						"4": { "name": "keyword.control.stonecutter" },
+						"6": { "name": "keyword.control.conditional.stonecutter" }
+					},
+					"end": "$",
+					"patterns": [
+						{
+							"match": "\\*.*?\\*",
+							"name": "comment.block.stonecutter"
+						},
+						{
+							"match": "\\{",
+							"name": "punctuation.section.block.begin.stonecutter"
+						},
+						{ "include": "#condition-expression" }
+					]
+				},
+				{
+					"match": "^(\\s*)(\\*/\\s*)?(//)(\\?\\})\\s*$",
+					"captures": {
+						"2": { "name": "punctuation.definition.comment.end" },
+						"3": { "name": "punctuation.definition.comment" },
+						"4": { "name": "keyword.control.stonecutter" }
+					}
+				}
+			]
+		},
+		"inline-condition": {
+			"patterns": [
+				{
+					"match": "(\\/\\*)(\\?)(\\s*if\\b)(\\s*)(.*?)(\\s*>>)(\\*\\/)",
+					"captures": {
+						"1": { "name": "punctuation.definition.comment.begin" },
+						"2": { "name": "keyword.control.stonecutter" },
+						"3": { "name": "keyword.control.conditional.stonecutter" },
+						"5": { "name": "meta.stonecutter.expression" },
+						"6": { "name": "keyword.operator.stonecutter" },
+						"7": { "name": "punctuation.definition.comment.end" }
+					}
+				}
+			]
+		},
+		"condition": {
+			"patterns": [
+				{
+					"begin": "^(\\s*)(//)(\\?)(\\s*)(if)\\b",
+					"beginCaptures": {
+						"2": { "name": "punctuation.definition.comment" },
+						"3": { "name": "keyword.control.stonecutter" },
+						"5": { "name": "keyword.control.conditional.stonecutter" }
+					},
+					"end": "$",
+					"patterns": [
+						{ "include": "#condition-expression" },
+						{
+							"match": "\\*.*?\\*",
+							"name": "comment.block.stonecutter"
+						}
+					]
+				},
+				{
+					"begin": "^(\\s*)(//)(~)(\\s*)(if)\\b",
+					"beginCaptures": {
+						"2": { "name": "punctuation.definition.comment" },
+						"3": { "name": "keyword.operator.stonecutter" },
+						"5": { "name": "keyword.control.conditional.stonecutter" }
+					},
+					"end": "$",
+					"patterns": [{ "include": "#condition-expression" }]
+				}
+			]
+		},
+		"swap": {
+			"patterns": [
+				{
+					"begin": "^(\\s*)(//)(\\$)(\\s+)([\\w.-]+)",
+					"beginCaptures": {
+						"2": { "name": "punctuation.definition.comment" },
+						"3": { "name": "keyword.operator.stonecutter.swap" },
+						"5": { "name": "entity.name.function.stonecutter.swap" }
+					},
+					"end": "$",
+					"patterns": [
+						{
+							"match": "\\barg\\b",
+							"name": "keyword.parameter.stonecutter"
+						},
+						{
+							"match": "'[^']*'|\"[^\"]*\"",
+							"name": "string.quoted.stonecutter"
+						},
+						{
+							"match": "\\b[\\w.-]+\\b",
+							"name": "variable.parameter.stonecutter"
+						}
+					]
+				},
+				{
+					"match": "(\\/\\*)(\\$)(\\s*)([\\w.-]+)(\\s*)(\\*\\/)",
+					"captures": {
+						"1": { "name": "punctuation.definition.comment.begin" },
+						"2": { "name": "keyword.operator.stonecutter.swap" },
+						"4": { "name": "entity.name.function.stonecutter.swap" },
+						"6": { "name": "punctuation.definition.comment.end" }
+					}
+				}
+			]
+		},
+		"replacement": {
+			"patterns": [
+				{
+					"begin": "^(\\s*)(//)(~)(\\s*)(if)\\b",
+					"beginCaptures": {
+						"2": { "name": "punctuation.definition.comment" },
+						"3": { "name": "keyword.operator.stonecutter.replacement" },
+						"5": { "name": "keyword.control.conditional.stonecutter" }
+					},
+					"end": "$",
+					"patterns": [
+						{
+							"match": "'(?:\\\\.|[^'\\\\])*'|\"(?:\\\\.|[^\"\\\\])*\"",
+							"name": "string.quoted.stonecutter.replacement"
+						},
+						{
+							"match": "->",
+							"name": "keyword.operator.assignment.stonecutter"
+						},
+						{ "include": "#condition-expression" }
+					]
+				},
+				{
+					"match": "^(\\s*)(//)(~)(\\s*)(!?)([\\w.-]+)\\s*$",
+					"captures": {
+						"2": { "name": "punctuation.definition.comment" },
+						"3": { "name": "keyword.operator.stonecutter.replacement" },
+						"5": { "name": "keyword.operator.logical.not.stonecutter" },
+						"6": { "name": "entity.name.function.stonecutter.replacement" }
+					}
+				}
+			]
+		},
+		"condition-expression": {
+			"patterns": [
+				{
+					"match": "\\*.*?\\*",
+					"name": "comment.block.stonecutter"
+				},
+				{
+					"match": "\\|\\|",
+					"name": "keyword.operator.logical.or.stonecutter"
+				},
+				{
+					"match": "&&",
+					"name": "keyword.operator.logical.and.stonecutter"
+				},
+				{
+					"match": "!=|<=|>=",
+					"name": "keyword.operator.comparison.stonecutter"
+				},
+				{
+					"match": "!",
+					"name": "keyword.operator.logical.not.stonecutter"
+				},
+				{
+					"match": "[<>=]",
+					"name": "keyword.operator.comparison.stonecutter"
+				},
+				{
+					"match": "[~^]",
+					"name": "keyword.operator.version.stonecutter"
+				},
+				{
+					"match": "[()]",
+					"name": "punctuation.section.group.stonecutter"
+				},
+				{
+					"match": "\\b\\d+(?:\\.\\d+)+(?:[-+][0-9A-Za-z.-]+)?\\b",
+					"name": "constant.numeric.version.stonecutter"
+				},
+				{
+					"match": "\\b[a-zA-Z_][\\w.-]*\\b",
+					"name": "variable.other.constant.stonecutter"
+				}
+			]
+		}
+	}
+}
