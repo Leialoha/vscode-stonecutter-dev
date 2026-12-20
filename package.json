@@ -1,17 +1,4 @@
 {
-  "name": "stonecutter-dev",
-  "publisher": "leialoha",
-  "license": "MIT",
-  "displayName": "Stonecutter Dev",
-  "description": "Addon plugin for Stonecutter that provides in-comment language support and utilities.",
-  "version": "0.0.1",
-  "engines": {
-    "vscode": "^1.150.0"
-  },
-  "categories": [
-    "Programming Languages",
-    "Other"
-  ],
   "activationEvents": [
     "workspaceContains:stonecutter.gradle",
     "workspaceContains:stonecutter.gradle.kts",
@@ -19,7 +6,34 @@
     "onLanguage:kotlin",
     "onLanguage:groovy"
   ],
-  "main": "./out/extension.js",
+  "categories": [
+    "Programming Languages",
+    "Other"
+  ],
+  "commitlint": {
+    "extends": [
+      "@commitlint/config-conventional"
+    ],
+    "type-enum": [
+      "build",
+      "chore",
+      "ci",
+      "docs",
+      "feat",
+      "fix",
+      "patch",
+      "perf",
+      "refactor",
+      "revert",
+      "style",
+      "test"
+    ]
+  },
+  "config": {
+    "commitizen": {
+      "path": "./node_modules/cz-conventional-changelog"
+    }
+  },
   "contributes": {
     "commands": [
       {
@@ -47,6 +61,49 @@
         "title": "Stonecutter: Refresh Project"
       }
     ],
+    "configuration": {
+      "properties": {
+        "stonecutter.defaultCondition": {
+          "default": ">=26.1",
+          "description": "Default condition inserted by the wrap command.",
+          "type": "string"
+        },
+        "stonecutter.executionMode": {
+          "default": "background",
+          "description": "Controls how Stonecutter Gradle commands are executed.",
+          "enum": [
+            "background",
+            "foreground"
+          ],
+          "enumDescriptions": [
+            "Run Gradle silently in the background.",
+            "Run Gradle in the integrated terminal and close the terminal when finished."
+          ],
+          "type": "string"
+        },
+        "stonecutter.gradleWrapper": {
+          "default": "",
+          "description": "Gradle wrapper executable used for Stonecutter tasks.",
+          "type": "string"
+        },
+        "stonecutter.inlayHints.enabled": {
+          "default": true,
+          "description": "Show implicit AND operators in Stonecutter conditions.",
+          "type": "boolean"
+        }
+      },
+      "title": "Stonecutter Dev"
+    },
+    "grammars": [
+      {
+        "injectTo": [
+          "source.java",
+          "source.kotlin"
+        ],
+        "path": "./syntaxes/stonecutter.tmLanguage.json",
+        "scopeName": "stonecutter.injection"
+      }
+    ],
     "keybindings": [
       {
         "command": "stonecutter.wrapIf",
@@ -66,58 +123,46 @@
         "mac": "cmd+alt+r",
         "when": "editorTextFocus"
       }
-    ],
-    "configuration": {
-      "title": "Stonecutter Dev",
-      "properties": {
-        "stonecutter.inlayHints.enabled": {
-          "type": "boolean",
-          "default": true,
-          "description": "Show implicit AND operators in Stonecutter conditions."
-        },
-        "stonecutter.gradleWrapper": {
-          "type": "string",
-          "default": "./gradlew",
-          "description": "Gradle wrapper executable used for Stonecutter tasks."
-        },
-        "stonecutter.defaultCondition": {
-          "type": "string",
-          "default": ">=26.1",
-          "description": "Default condition inserted by the wrap command."
-        }
-      }
-    },
-    "grammars": [
-      {
-        "scopeName": "stonecutter.injection",
-        "path": "./syntaxes/stonecutter.tmLanguage.json",
-        "injectTo": [
-          "source.java",
-          "source.kotlin"
-        ]
-      }
     ]
   },
-  "scripts": {
-    "vscode:prepublish": "yarn run compile",
-    "compile": "tsc -p ./",
-    "watch": "tsc -watch -p ./",
-    "pretest": "yarn run compile && yarn run lint",
-    "lint": "eslint src",
-    "test": "vscode-test"
-  },
+  "description": "Addon plugin for Stonecutter that provides in-comment language support and utilities.",
   "devDependencies": {
+    "@biomejs/biome": "^2.6.11",
+    "@commitlint/cli": "^21.3.0",
+    "@commitlint/config-conventional": "^21.3.0",
     "@types/mocha": "^10.0.10",
     "@types/node": "24.x",
     "@types/vscode": "^1.150.0",
     "@vscode/test-cli": "^0.0.16",
     "@vscode/test-electron": "^4.0.0",
+    "commitizen": "^6.1.0",
+    "commitlint": "^21.3.0",
+    "cz-conventional-changelog": "^6.1.3",
     "eslint": "^10.5.0",
+    "lefthook": "^2.3.3",
     "typescript": "^6.0.3",
     "typescript-eslint": "^8.61.1"
   },
+  "displayName": "Stonecutter Dev",
+  "engines": {
+    "vscode": "^1.150.0"
+  },
+  "license": "MIT",
+  "main": "./out/extension.js",
+  "name": "stonecutter-dev",
   "overrides": {
     "diff": "^8.0.4",
     "serialize-javascript": "^7.0.6"
-  }
+  },
+  "publisher": "leialoha",
+  "repository": "https://github.com/Leialoha/vscode-stonecutter-dev",
+  "scripts": {
+    "compile": "tsc -p ./",
+    "lint": "eslint src",
+    "pretest": "yarn run compile && yarn run lint",
+    "test": "vscode-test",
+    "vscode:prepublish": "yarn run compile",
+    "watch": "tsc -watch -p ./"
+  },
+  "version": "0.0.1"
 }

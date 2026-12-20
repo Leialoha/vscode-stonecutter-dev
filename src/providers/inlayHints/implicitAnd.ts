@@ -11,17 +11,19 @@ interface ExpressionToken {
 export function createImplicitAndHints(
   line: number,
   expression: string,
-  expressionOffset: number
+  expressionOffset: number,
 ): vscode.InlayHint[] {
   const cleanExpression = expression
-    .replace(/\*.*?\*/g, comment => ' '.repeat(comment.length))
-    .replace(/\{\s*$/, value => ' '.repeat(value.length));
+    .replace(/\*.*?\*/g, (comment) => ' '.repeat(comment.length))
+    .replace(/\{\s*$/, (value) => ' '.repeat(value.length));
   const tokenRegex = /&&|\|\||[(){}]|[^\s(){}]+/g;
   const tokens: ExpressionToken[] = [];
   let match: RegExpExecArray | null;
 
-  while ((match = tokenRegex.exec(cleanExpression)) !== null) {
-    tokens.push({ value: match[0], index: match.index });
+  while (true) {
+    match = tokenRegex.exec(cleanExpression);
+    if (match == null) break;
+    tokens.push({ index: match.index, value: match[0] });
   }
 
   const argumentIndexes = new Set<number>();
@@ -37,14 +39,21 @@ export function createImplicitAndHints(
     const current = tokens[index];
 
     if (
-      previous.value === '&&' || previous.value === '||' ||
-      current.value === '&&' || current.value === '||'
-    ) continue;
+      previous.value === '&&' ||
+      previous.value === '||' ||
+      current.value === '&&' ||
+      current.value === '||'
+    )
+      continue;
 
     if (
-      previous.value === '(' || previous.value === '{' ||
-      current.value === ')' || current.value === '{' || current.value === '}'
-    ) continue;
+      previous.value === '(' ||
+      previous.value === '{' ||
+      current.value === ')' ||
+      current.value === '{' ||
+      current.value === '}'
+    )
+      continue;
 
     if (argumentIndexes.has(index) || previous.value === '!') continue;
     if (/^[<>=!~^]+$/.test(current.value)) continue;
@@ -59,7 +68,7 @@ export function createImplicitAndHints(
     const hint = new vscode.InlayHint(
       new vscode.Position(line, expressionOffset + current.index),
       '&&',
-      vscode.InlayHintKind.Type
+      vscode.InlayHintKind.Type,
     );
     hint.paddingLeft = true;
     hint.paddingRight = true;
